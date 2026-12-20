@@ -1,0 +1,28 @@
+@host = http://localhost:5135
+
+POST {{host}}/api/ressources
+Content-Type: application/json
+
+{ "nom": "Salle A", "capacite": 10 }
+
+POST {{host}}/api/auth/connexion
+Content-Type: application/json
+
+{ "email": "admin@example.com", "password": "Admin#12345" }
+
+POST {{host}}/api/ressources
+Content-Type: application/json
+Authorization: Bearer COLLE_ICI_LE_TOKEN_ADMIN
+
+{ "nom": "Salle A", "capacite": 10 }
+
+POST {{host}}/api/auth/connexion
+Content-Type: application/json
+
+{ "email": "amina@example.com", "password": "Client#12345" }
+
+POST {{host}}/api/ressources
+Content-Type: application/json
+Authorization: Bearer COLLE_ICI_LE_TOKEN_D_AMINA
+
+{ "nom": "Salle B", "capacite": 5 }

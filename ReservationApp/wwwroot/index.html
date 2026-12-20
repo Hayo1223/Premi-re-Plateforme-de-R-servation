@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plateforme de Réservation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Plateforme de réservation</h1>
+
+  <section id="zone-connexion">
+    <h2>Connexion</h2>
+    <input id="email" type="email" placeholder="Email"><br>
+    <input id="motdepasse" type="password" placeholder="Mot de passe"><br>
+    <button id="btn-connexion">Se connecter</button>
+    <button id="btn-inscription">Créer un compte</button>
+    <p id="msg-auth" class="erreur"></p>
+  </section>
+
+  <div id="zone-app" class="cache">
+    <p>Connecté : <strong id="utilisateur"></strong>
+      <button id="btn-deconnexion">Déconnexion</button></p>
+
+    <section>
+      <h2>Réserver</h2>
+      <select id="ressource"></select><br>
+      <input id="nom" placeholder="Votre nom"><br>
+      <label>Début <input id="debut" type="datetime-local"></label><br>
+      <label>Fin <input id="fin" type="datetime-local"></label><br>
+      <button id="btn-verifier">Vérifier la disponibilité</button>
+      <button id="btn-reserver">Réserver</button>
+      <p id="msg-resa"></p>
+    </section>
+
+    <section>
+      <h2>Mes réservations</h2>
+      <ul id="liste-resa"></ul>
+    </section>
+
+    <section id="zone-admin" class="cache">
+  <h2>Administration</h2>
+  <input id="admin-nom" placeholder="Nom de la salle"><br>
+  <input id="admin-description" placeholder="Description (facultatif)"><br>
+  <input id="admin-capacite" type="number" min="1" placeholder="Capacité"><br>
+  <button id="btn-creer-salle">Créer la salle</button>
+  <p id="msg-admin"></p>
+</section>
+  </div>
+</body>
+<script src="script.js"></script>
+</html>

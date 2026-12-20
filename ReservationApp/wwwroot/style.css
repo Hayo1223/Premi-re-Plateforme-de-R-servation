@@ -1,0 +1,21 @@
+ body { font-family: system-ui, sans-serif; 
+    max-width: 720px; 
+    margin: 2rem auto; 
+    padding: 0 1rem; 
+}
+    section { border: 1px solid #ccc; 
+        border-radius: 8px; 
+        padding: 1rem; 
+        margin-bottom: 1rem;
+     }
+    input, select, button { padding: .5rem;
+         margin: .25rem 0; 
+        }
+    li { margin: .4rem 0;
+     }
+    .ok { color: #1b7f3b;
+     }
+    .erreur { color: #b00020;
+     }
+    .cache { display: none; 
+    }
