@@ -20,21 +20,20 @@ public class ReservationsController : ControllerBase
         this.db = db;
     }
 
+    
     [HttpGet]
     [Authorize(Roles = "Admin")]
-    public async Task<ActionResult<List<ReservationDto>>> GetAll([FromQuery] int? ressourceId)
+    public async Task<ActionResult<List<ReservationDto>>> GetAll()
     {
-        var requete = db.Reservations.AsNoTracking();
+        var reservations = await db.Reservations.AsNoTracking()
+            .Include(r => r.Creneau).ThenInclude(c => c!.Ressource)
+            .OrderBy(r => r.Creneau!.Debut)
+            .ToListAsync();
 
-        if (ressourceId is not null)
-        {
-            requete = requete.Where(r => r.RessourceId == ressourceId);
-        }
-
-        var reservations = await requete.OrderBy(r => r.Debut).ToListAsync();
         return Ok(reservations.Select(r => ToDto(r)).ToList());
     }
 
+    
     [HttpGet("mes-reservations")]
     [Authorize(Roles = "Client")]
     public async Task<ActionResult<List<ReservationDto>>> MesReservations()
@@ -42,8 +41,9 @@ public class ReservationsController : ControllerBase
         var utilisateurId = IdUtilisateurConnecte();
 
         var reservations = await db.Reservations.AsNoTracking()
+            .Include(r => r.Creneau).ThenInclude(c => c!.Ressource)
             .Where(r => r.UtilisateurId == utilisateurId)
-            .OrderBy(r => r.Debut)
+            .OrderBy(r => r.Creneau!.Debut)
             .ToListAsync();
 
         return Ok(reservations.Select(r => ToDto(r)).ToList());
@@ -53,6 +53,7 @@ public class ReservationsController : ControllerBase
     public async Task<ActionResult<ReservationDto>> GetById(int id)
     {
         var reservation = await db.Reservations.AsNoTracking()
+            .Include(r => r.Creneau).ThenInclude(c => c!.Ressource)
             .FirstOrDefaultAsync(r => r.Id == id);
 
         if (reservation is null)
@@ -64,68 +65,71 @@ public class ReservationsController : ControllerBase
         return Ok(ToDto(reservation));
     }
 
+    
     [HttpPost]
     [Authorize(Roles = "Client")]
     public async Task<ActionResult<ReservationDto>> Create(CreerReservationDto dto)
     {
-        if (dto.Debut.Kind != DateTimeKind.Utc || dto.Fin.Kind != DateTimeKind.Utc)
-        {
-            ModelState.AddModelError(nameof(dto.Debut), "Les dates doivent être en UTC (ex. 2026-12-20T10:00:00Z).");
-            return ValidationProblem(ModelState);
-        }
+        var creneau = await db.Creneaux
+            .Include(c => c.Ressource)
+            .FirstOrDefaultAsync(c => c.Id == dto.CreneauId);
 
-        if (dto.Fin <= dto.Debut)
-        {
-            ModelState.AddModelError(nameof(dto.Fin), "La date de fin doit être après la date de début.");
-            return ValidationProblem(ModelState);
-        }
-
-        if (dto.Debut < DateTime.UtcNow)
-        {
-            ModelState.AddModelError(nameof(dto.Debut), "Impossible de réserver dans le passé.");
-            return ValidationProblem(ModelState);
-        }
-
-        var ressourceExiste = await db.Ressources.AnyAsync(r => r.Id == dto.RessourceId);
-        if (!ressourceExiste)
+        if (creneau is null)
         {
             return Problem(
-                title: "Ressource introuvable",
-                detail: "Aucune ressource avec l'identifiant " + dto.RessourceId + ".",
+                title: "Créneau introuvable",
+                detail: "Aucun créneau avec l'identifiant " + dto.CreneauId + ".",
                 statusCode: StatusCodes.Status404NotFound);
         }
 
-        var chevauche = await db.Reservations.AnyAsync(r =>
-            r.RessourceId == dto.RessourceId
-            && r.Statut != StatutReservation.Annulee
-            && dto.Debut < r.Fin
-            && dto.Fin > r.Debut);
-
-        if (chevauche)
+        if (creneau.Debut < DateTime.UtcNow)
         {
             return Problem(
                 title: "Créneau indisponible",
-                detail: "Ce créneau est déjà réservé pour cette ressource.",
+                detail: "Ce créneau a déjà commencé.",
+                statusCode: StatusCodes.Status409Conflict);
+        }
+
+        var dejaReserve = await db.Reservations.AnyAsync(r =>
+            r.CreneauId == creneau.Id && r.Statut != StatutReservation.Annulee);
+
+        if (dejaReserve)
+        {
+            return Problem(
+                title: "Créneau indisponible",
+                detail: "Ce créneau est déjà réservé.",
                 statusCode: StatusCodes.Status409Conflict);
         }
 
         var reservation = new Reservation
         {
-            RessourceId = dto.RessourceId,
+            CreneauId = creneau.Id,
+            Creneau = creneau,
             UtilisateurId = IdUtilisateurConnecte(),
             NomClient = dto.NomClient.Trim(),
-            EmailClient = dto.EmailClient.Trim(),
-            Debut = dto.Debut,
-            Fin = dto.Fin,
+            EmailClient = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty,
             Statut = StatutReservation.Confirmee
         };
 
         db.Reservations.Add(reservation);
-        await db.SaveChangesAsync();
+
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            
+            return Problem(
+                title: "Créneau indisponible",
+                detail: "Ce créneau vient d'être réservé par quelqu'un d'autre.",
+                statusCode: StatusCodes.Status409Conflict);
+        }
 
         return CreatedAtAction(nameof(GetById), new { id = reservation.Id }, ToDto(reservation));
     }
 
+    
     [HttpPost("{id:int}/annuler")]
     public async Task<IActionResult> Annuler(int id)
     {
@@ -156,12 +160,13 @@ public class ReservationsController : ControllerBase
         return new ReservationDto
         {
             Id = r.Id,
-            RessourceId = r.RessourceId,
+            CreneauId = r.CreneauId,
+            RessourceId = r.Creneau!.RessourceId,
+            NomRessource = r.Creneau.Ressource!.Nom,
             NomClient = r.NomClient,
             EmailClient = r.EmailClient,
-            // SQLite ne mémorise pas le fuseau : on précise que ces dates sont en UTC
-            Debut = DateTime.SpecifyKind(r.Debut, DateTimeKind.Utc),
-            Fin = DateTime.SpecifyKind(r.Fin, DateTimeKind.Utc),
+            Debut = DateTime.SpecifyKind(r.Creneau.Debut, DateTimeKind.Utc),
+            Fin = DateTime.SpecifyKind(r.Creneau.Fin, DateTimeKind.Utc),
             Statut = r.Statut.ToString()
         };
     }
