@@ -36,6 +36,7 @@ public class ReservationsController : ControllerBase
     }
 
     [HttpGet("mes-reservations")]
+    [Authorize(Roles = "Client")]
     public async Task<ActionResult<List<ReservationDto>>> MesReservations()
     {
         var utilisateurId = IdUtilisateurConnecte();
@@ -64,6 +65,7 @@ public class ReservationsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Client")]
     public async Task<ActionResult<ReservationDto>> Create(CreerReservationDto dto)
     {
         if (dto.Debut.Kind != DateTimeKind.Utc || dto.Fin.Kind != DateTimeKind.Utc)

@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Plateforme de Réservation</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plateforme de réservation</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Plateforme de réservation</h1>
+  <h1>Plateforme de réservation</h1>
 
   <section id="zone-connexion">
     <h2>Connexion</h2>
@@ -19,34 +19,58 @@
   </section>
 
   <div id="zone-app" class="cache">
-    <p>Connecté : <strong id="utilisateur"></strong>
+    <p>Connecté : <strong id="utilisateur"></strong> (<span id="role"></span>)
       <button id="btn-deconnexion">Déconnexion</button></p>
 
-    <section>
-      <h2>Réserver</h2>
-      <select id="ressource"></select><br>
-      <input id="nom" placeholder="Votre nom"><br>
-      <label>Début <input id="debut" type="datetime-local"></label><br>
-      <label>Fin <input id="fin" type="datetime-local"></label><br>
-      <button id="btn-verifier">Vérifier la disponibilité</button>
-      <button id="btn-reserver">Réserver</button>
-      <p id="msg-resa"></p>
-    </section>
+    <!-- Vue CLIENT : il choisit un créneau disponible -->
+    <div id="vue-client" class="cache">
+      <section>
+        <h2>Créneaux disponibles</h2>
+        <label>Salle <select id="filtre-salle"></select></label><br>
+        <input id="nom" placeholder="Votre nom"><br>
+        <p id="msg-resa"></p>
+        <ul id="liste-creneaux"></ul>
+      </section>
 
-    <section>
-      <h2>Mes réservations</h2>
-      <ul id="liste-resa"></ul>
-    </section>
+      <section>
+        <h2>Mes réservations</h2>
+        <ul id="liste-resa"></ul>
+      </section>
+    </div>
 
-    <section id="zone-admin" class="cache">
-  <h2>Administration</h2>
-  <input id="admin-nom" placeholder="Nom de la salle"><br>
-  <input id="admin-description" placeholder="Description (facultatif)"><br>
-  <input id="admin-capacite" type="number" min="1" placeholder="Capacité"><br>
-  <button id="btn-creer-salle">Créer la salle</button>
-  <p id="msg-admin"></p>
-</section>
+    <!-- Vue ADMIN : il gère -->
+    <div id="vue-admin" class="cache">
+      <section>
+        <h2>Créer une salle</h2>
+        <input id="admin-nom" placeholder="Nom de la salle"><br>
+        <input id="admin-description" placeholder="Description (facultatif)"><br>
+        <input id="admin-capacite" type="number" min="1" placeholder="Capacité"><br>
+        <button id="btn-creer-salle">Créer la salle</button>
+        <p id="msg-salle"></p>
+      </section>
+
+      <section>
+        <h2>Publier un créneau</h2>
+        <select id="admin-salle"></select><br>
+        <label>Début <input id="admin-debut" type="datetime-local"></label><br>
+        <label>Fin <input id="admin-fin" type="datetime-local"></label><br>
+        <button id="btn-publier">Publier le créneau</button>
+        <p id="msg-creneau"></p>
+      </section>
+
+      <section>
+        <h2>Créneaux publiés</h2>
+        <ul id="admin-liste-creneaux"></ul>
+      </section>
+
+      <section>
+        <h2>Toutes les réservations</h2>
+        <p id="msg-admin-resa"></p>
+        <ul id="admin-liste-resa"></ul>
+      </section>
+    </div>
   </div>
+
+  <script src="script.js"></script>
 </body>
-<script src="script.js"></script>
 </html>
