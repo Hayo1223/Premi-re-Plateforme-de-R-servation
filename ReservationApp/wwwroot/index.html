@@ -4,72 +4,143 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Plateforme de réservation</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📅</text></svg>">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Plateforme de réservation</h1>
-
-  <section id="zone-connexion">
-    <h2>Connexion</h2>
-    <input id="email" type="email" placeholder="Email"><br>
-    <input id="motdepasse" type="password" placeholder="Mot de passe"><br>
-    <button id="btn-connexion">Se connecter</button>
-    <button id="btn-inscription">Créer un compte</button>
-    <p id="msg-auth" class="erreur"></p>
-  </section>
-
-  <div id="zone-app" class="cache">
-    <p>Connecté : <strong id="utilisateur"></strong> (<span id="role"></span>)
-      <button id="btn-deconnexion">Déconnexion</button></p>
-
-    <!-- Vue CLIENT : il choisit un créneau disponible -->
-    <div id="vue-client" class="cache">
-      <section>
-        <h2>Créneaux disponibles</h2>
-        <label>Salle <select id="filtre-salle"></select></label><br>
-        <input id="nom" placeholder="Votre nom"><br>
-        <p id="msg-resa"></p>
-        <ul id="liste-creneaux"></ul>
-      </section>
-
-      <section>
-        <h2>Mes réservations</h2>
-        <ul id="liste-resa"></ul>
-      </section>
+  <header class="entete">
+    <a class="marque" href="/"><span class="marque-logo">Magnifique</span> Plateforme de réservation</a>
+    <div id="barre-utilisateur" class="barre-utilisateur cache">
+      <span id="utilisateur" class="utilisateur"></span>
+      <span id="role" class="badge badge-info"></span>
+      <button id="btn-deconnexion" class="btn btn-contour btn-petit" type="button">Déconnexion</button>
     </div>
+  </header>
 
-    <!-- Vue ADMIN : il gère -->
-    <div id="vue-admin" class="cache">
-      <section>
-        <h2>Créer une salle</h2>
-        <input id="admin-nom" placeholder="Nom de la salle"><br>
-        <input id="admin-description" placeholder="Description (facultatif)"><br>
-        <input id="admin-capacite" type="number" min="1" placeholder="Capacité"><br>
-        <button id="btn-creer-salle">Créer la salle</button>
-        <p id="msg-salle"></p>
-      </section>
+  <main class="contenu">
 
-      <section>
-        <h2>Publier un créneau</h2>
-        <select id="admin-salle"></select><br>
-        <label>Début <input id="admin-debut" type="datetime-local"></label><br>
-        <label>Fin <input id="admin-fin" type="datetime-local"></label><br>
-        <button id="btn-publier">Publier le créneau</button>
-        <p id="msg-creneau"></p>
-      </section>
+   
+    <section id="zone-connexion" class="accueil">
+      <div class="accueil-texte">
+        <h1>Réservez votre salle<br>en quelques clics</h1>
+        <p class="lead">Consultez les créneaux publiés, choisissez celui qui vous convient et recevez votre confirmation immédiatement.</p>
+        <ul class="atouts">
+          <li> Des créneaux toujours à jour</li>
+          <li> Un compte protégé par mot de passe</li>
+          <li> Utilisable sur ordinateur et téléphone</li>
+        </ul>
+      </div>
 
-      <section>
-        <h2>Créneaux publiés</h2>
-        <ul id="admin-liste-creneaux"></ul>
-      </section>
+      <div class="carte carte-auth">
+        <div class="onglets">
+          <button id="tab-connexion" class="onglet actif" type="button">Connexion</button>
+          <button id="tab-inscription" class="onglet" type="button">Créer un compte</button>
+        </div>
 
-      <section>
-        <h2>Toutes les réservations</h2>
-        <p id="msg-admin-resa"></p>
-        <ul id="admin-liste-resa"></ul>
-      </section>
+        <form id="form-auth" novalidate>
+          <label for="email">Adresse e-mail</label>
+          <input id="email" type="email" autocomplete="email" placeholder="vous@exemple.com">
+
+          <label for="motdepasse">Mot de passe</label>
+          <input id="motdepasse" type="password" autocomplete="current-password">
+          <p id="aide-mdp" class="aide cache">8 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial.</p>
+
+          <details id="bloc-cle-admin" class="cle-admin cache">
+            <summary>J'ai une clé administrateur</summary>
+            <input id="cle-admin" placeholder="Collez votre clé d'invitation" autocomplete="off">
+          </details>
+
+          <p id="msg-auth" class="message-erreur" role="alert"></p>
+          <button id="btn-auth" class="btn btn-principal btn-large" type="submit">Se connecter</button>
+        </form>
+      </div>
+    </section>
+
+    
+    <div id="zone-app" class="cache">
+
+      
+      <div id="vue-client" class="cache">
+        <section class="carte">
+          <div class="carte-entete">
+            <div>
+              <h2>Créneaux disponibles</h2>
+              <p class="sous-titre">Choisissez un créneau, puis cliquez sur « Réserver ».</p>
+            </div>
+            <div class="filtre">
+              <label for="filtre-salle">Salle</label>
+              <select id="filtre-salle"></select>
+            </div>
+          </div>
+
+          <div class="champ-nom">
+            <label for="nom">Votre nom</label>
+            <input id="nom" placeholder="Nom et prénom" autocomplete="name">
+          </div>
+
+          <div id="liste-creneaux" class="grille"></div>
+        </section>
+
+        <section class="carte">
+          <h2>Mes réservations</h2>
+          <div id="liste-resa" class="liste"></div>
+        </section>
+      </div>
+
+      
+      <div id="vue-admin" class="cache">
+        <div class="stats">
+          <div class="stat"><span id="stat-salles" class="stat-valeur">0</span><span class="stat-libelle">Salles</span></div>
+          <div class="stat"><span id="stat-creneaux" class="stat-valeur">0</span><span class="stat-libelle">Créneaux à venir</span></div>
+          <div class="stat"><span id="stat-resa" class="stat-valeur">0</span><span class="stat-libelle">Réservations actives</span></div>
+        </div>
+
+        <div class="grille-admin">
+          <section class="carte">
+            <h2>Créer une salle</h2>
+            <label for="admin-nom">Nom de la salle</label>
+            <input id="admin-nom" placeholder="Ex. Labo info 2">
+            <label for="admin-description">Description (facultatif)</label>
+            <input id="admin-description" placeholder="Ex. Salle équipée de 40 postes">
+            <label for="admin-capacite">Capacité</label>
+            <input id="admin-capacite" type="number" min="1" placeholder="Nombre de places">
+            <button id="btn-creer-salle" class="btn btn-principal" type="button">Créer la salle</button>
+          </section>
+
+          <section class="carte">
+            <h2>Publier un créneau</h2>
+            <label for="admin-salle">Salle</label>
+            <select id="admin-salle"></select>
+            <label for="admin-debut">Début</label>
+            <input id="admin-debut" type="datetime-local">
+            <label for="admin-fin">Fin</label>
+            <input id="admin-fin" type="datetime-local">
+            <button id="btn-publier" class="btn btn-principal" type="button">Publier le créneau</button>
+          </section>
+        </div>
+
+        <section class="carte">
+          <h2>Créneaux publiés</h2>
+          <div id="admin-liste-creneaux" class="liste"></div>
+        </section>
+
+        <section class="carte">
+          <h2>Toutes les réservations</h2>
+          <div id="admin-liste-resa" class="liste"></div>
+        </section>
+
+        <section class="carte">
+          <h2>Inviter un administrateur</h2>
+          <p class="sous-titre">La clé est valable 48 heures, utilisable une seule fois, et affichée une seule fois.</p>
+          <button id="btn-invitation" class="btn btn-contour" type="button">Générer une clé d'invitation</button>
+          <p><code id="code-invitation" class="code"></code></p>
+        </section>
+      </div>
     </div>
-  </div>
+  </main>
+
+  <footer class="pied">© 2026 Plateforme de réservation</footer>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
 
   <script src="script.js"></script>
 </body>
