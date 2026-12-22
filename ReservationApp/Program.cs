@@ -43,10 +43,11 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await db.Database.MigrateAsync();
+    await db.Database.EnsureCreatedAsync();   
     await DonneesInitiales.InitialiserAsync(scope.ServiceProvider, app.Configuration);
 }
 
@@ -62,8 +63,8 @@ app.UseHttpsRedirection();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-app.UseAuthentication();   
-app.UseAuthorization();    
+app.UseAuthentication();  
+app.UseAuthorization();   
 
 app.MapControllers();
 
